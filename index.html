@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كنيسة الشهيد العظيم أبي سيفين - حفل تخرج اجتماع ثانوي</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: linear-gradient(135deg, #4E2A84, #A64AC9, #FFB703);
+    padding: 20px;
+    padding-bottom: 56px;
+    overflow-x: hidden;
+  }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 32px 24px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+  .church-name {
+    text-align: center;
+    color: #6A1B9A;
+    font-size: 15px;
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+  .event-name {
+    text-align: center;
+    color: #E85D04;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 22px;
+  }
+  h1 {
+    text-align: center;
+    color: #6A1B9A;
+    font-size: 22px;
+    margin-bottom: 24px;
+  }
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: bold;
+    color: #333;
+    font-size: 14px;
+  }
+  select, textarea, input[type="text"] {
+    width: 100%;
+    padding: 12px;
+    border: 1.5px solid #ddd;
+    border-radius: 10px;
+    font-size: 15px;
+    margin-bottom: 18px;
+    font-family: inherit;
+    resize: none;
+  }
+  select:focus, textarea:focus, input[type="text"]:focus {
+    outline: none;
+    border-color: #E85D04;
+  }
+  textarea { min-height: 110px; }
+
+  .char-counter {
+    text-align: right;
+    direction: rtl;
+    font-size: 12px;
+    color: #888;
+    margin-top: -12px;
+    margin-bottom: 16px;
+  }
+  .char-counter.near-limit { color: #e0a300; }
+  .char-counter.at-limit { color: #d32f2f; }
+
+  .name-preview {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: #fff4e0;
+    border: 1.5px solid #ffd28a;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-top: -10px;
+    margin-bottom: 18px;
+    font-size: 14px;
+    color: #6A1B9A;
+    font-weight: bold;
+  }
+  .name-preview.show { display: flex; }
+  .name-preview .cap-icon { font-size: 20px; }
+
+  button {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #E85D04, #F48C06);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: filter 0.2s;
+  }
+  button:hover { filter: brightness(1.08); }
+
+  button.secondary {
+    background: #fff;
+    color: #6A1B9A;
+    border: 1.5px solid #6A1B9A;
+    margin-top: 10px;
+  }
+  button.secondary:hover { background: #f7effb; filter: none; }
+
+  .msg {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 14px;
+    min-height: 18px;
+  }
+  .msg.error { color: #d32f2f; }
+  .msg.success { color: #1b8a3d; }
+
+  /* كارت التذكار */
+  .memento-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 20;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .memento-overlay.show { display: flex; }
+  .memento-box {
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px;
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+  }
+  .memento-box canvas {
+    width: 100%;
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+  .memento-actions {
+    display: flex;
+    gap: 10px;
+  }
+  .memento-actions button { margin-top: 0; }
+  .memento-close {
+    background: #eee !important;
+    color: #333 !important;
+    border: none !important;
+  }
+
+  .footer {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    color: rgba(255,255,255,0.85);
+    font-size: 12px;
+    margin-top: 14px;
+    letter-spacing: 0.3px;
+    direction: ltr;
+    padding: 0 10px;
+  }
+
+  /* عناصر الخلفية العائمة */
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  .bg-float {
+    position: fixed;
+    top: 100%;
+    font-size: 28px;
+    opacity: 0.55;
+    pointer-events: none;
+    animation: floatUp linear infinite;
+    user-select: none;
+    z-index: 0;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.55; }
+    90%  { opacity: 0.4; }
+    100% { transform: translateY(-115vh) rotate(360deg); opacity: 0; }
+  }
+
+  .card { position: relative; z-index: 1; }
+
+  /* كانفس الكونفيتي */
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* قبعة التخرج المحتفلة */
+  .grad-cap-pop {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    font-size: 70px;
+    transform: translate(-50%, -50%) scale(0);
+    z-index: 6;
+    pointer-events: none;
+  }
+  .grad-cap-pop.show {
+    animation: capPop 1.4s ease-out forwards;
+  }
+  @keyframes capPop {
+    0%   { transform: translate(-50%, -50%) scale(0) rotate(-20deg); opacity: 0; }
+    30%  { transform: translate(-50%, -55%) scale(1.15) rotate(8deg); opacity: 1; }
+    50%  { transform: translate(-50%, -55%) scale(1) rotate(-4deg); opacity: 1; }
+    100% { transform: translate(-50%, -90%) scale(0.85) rotate(0deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+<div id="capPop" class="grad-cap-pop">🎓</div>
+
+<div class="card">
+  <div class="church-name">كنيسة الشهيد العظيم أبي سيفين</div>
+  <div class="event-name">حفل تخرج اجتماع ثانوي 🎓</div>
+  <h1>اكتب رسالتك 💌</h1>
+
+  <label for="nameSelect">اسم الخريج</label>
+  <select id="nameSelect">
+    <option value="" disabled selected>-- اختر الاسم --</option>
+  </select>
+
+  <div id="namePreview" class="name-preview">
+    <span class="cap-icon">🎓</span>
+    <span id="namePreviewText"></span>
+  </div>
+
+  <label for="senderName">اسمك انت</label>
+  <input type="text" id="senderName" placeholder="اكتب اسمك هنا...">
+
+  <label for="messageBox">رسالتك</label>
+  <textarea id="messageBox" placeholder="اكتب رسالتك هنا..."></textarea>
+  <div id="charCounter" class="char-counter">0 / 300</div>
+
+  <button onclick="sendMessage()">إرسال عبر واتساب</button>
+  <button type="button" class="secondary" onclick="shareSite()">📤 شارك الموقع مع صحابك</button>
+  <div id="statusMsg" class="msg"></div>
+</div>
+
+<div class="footer">© All rights reserved — Details 2026</div>
+
+<div id="mementoOverlay" class="memento-overlay">
+  <div class="memento-box">
+    <canvas id="mementoCanvas" width="600" height="750"></canvas>
+    <div class="memento-actions">
+      <button type="button" onclick="downloadMemento()">⬇️ حفظ الكارت</button>
+      <button type="button" class="memento-close" onclick="closeMemento()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== عدّل هنا: كل شخص واسمه ورقم واتساب بتاعه =====
+  const people = [
+    { name: "باتريك الفريد شوقي", phone: "201026158416" },
+    { name: "اساف عماد صلاح", phone: "201091244232" },
+    { name: "جورج حسام شحاته", phone: "201281176031" },
+    { name: "أندرو ماركو نصحي", phone: "201220042825" },
+    { name: "مرثا عصام ماهر", phone: "201223816239" },
+    { name: "يوسف أشرف منير", phone: "201270495100" },
+    { name: "مارك مودي ميخائيل", phone: "201229054757" },
+    { name: "تشارلز يوحنا عدلي", phone: "201280267406" },
+    { name: "هيفن رضا بديع", phone: "201024700858" },
+    { name: "فيلوباتير ملاك منير", phone: "201279939002" },
+    { name: "سيمون حنا", phone: "201227931568" },
+    { name: "مارفي ماجد حنا", phone: "201205607094" },
+    { name: "يوسف القس فيلبس", phone: "201286633730" },
+    { name: "بيجول عماد عزيز", phone: "201200597791" },
+    { name: "مريم ملاك", phone: "201227932116" },
+    { name: "يوستينا جوزيف نعيم", phone: "201200410059" },
+    { name: "مريم فاضل رشدي", phone: "201224530584" },
+    { name: "بافلي جورج لطفي", phone: "201023604118" },
+    { name: "سامر هاني سمير", phone: "201229853630" },
+    { name: "جوفاني باسم جورج", phone: "201284773433" },
+    { name: "بريتي اسامه زغلول", phone: "201286349331" },
+    { name: "جويس هاني داود", phone: "201212940365" },
+    { name: "مريم يوسف نبيل", phone: "201208015010" },
+  ];
+  // =====================================================
+
+  // ===== خلفية عناصر عائمة (بالونات ونجوم وقبعات) =====
+  const floatEmojis = ['🎈', '⭐', '🎓', '🎉', '✨'];
+  const bgLayer = document.body;
+  for (let i = 0; i < 16; i++) {
+    const el = document.createElement('div');
+    el.className = 'bg-float';
+    el.textContent = floatEmojis[Math.floor(Math.random() * floatEmojis.length)];
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.fontSize = (18 + Math.random() * 24) + 'px';
+    const duration = 10 + Math.random() * 12;
+    el.style.animationDuration = duration + 's';
+    el.style.animationDelay = (-Math.random() * duration) + 's';
+    bgLayer.appendChild(el);
+  }
+
+  // ===== كونفيتي عند الإرسال =====
+  const canvas = document.getElementById('confettiCanvas');
+  const ctx = canvas.getContext('2d');
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  const confettiColors = ['#E85D04', '#F48C06', '#A64AC9', '#6A1B9A', '#FFD60A', '#4CC9F0'];
+  let confettiPieces = [];
+  let confettiAnimId = null;
+
+  function launchConfetti() {
+    confettiPieces = [];
+    const count = 140;
+    for (let i = 0; i < count; i++) {
+      confettiPieces.push({
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 14,
+        vy: (Math.random() - 1.4) * 14,
+        size: 5 + Math.random() * 6,
+        color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+        rotation: Math.random() * 360,
+        rotSpeed: (Math.random() - 0.5) * 12,
+        gravity: 0.28 + Math.random() * 0.15,
+        life: 0,
+      });
+    }
+    if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+    animateConfetti();
+  }
+
+  function animateConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let stillAlive = false;
+    confettiPieces.forEach(p => {
+      p.vy += p.gravity;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rotation += p.rotSpeed;
+      p.life++;
+      if (p.y < canvas.height + 20 && p.life < 220) stillAlive = true;
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.rotation * Math.PI) / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      ctx.restore();
+    });
+    if (stillAlive) {
+      confettiAnimId = requestAnimationFrame(animateConfetti);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  function playGradCapPop() {
+    const cap = document.getElementById('capPop');
+    cap.classList.remove('show');
+    void cap.offsetWidth; // إعادة تشغيل الأنيميشن
+    cap.classList.add('show');
+  }
+
+  const select = document.getElementById('nameSelect');
+  people.forEach((p, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = p.name;
+    select.appendChild(opt);
+  });
+
+  // ===== معاينة اسم الخريج المختار =====
+  const namePreview = document.getElementById('namePreview');
+  const namePreviewText = document.getElementById('namePreviewText');
+  select.addEventListener('change', () => {
+    if (select.value !== '') {
+      namePreviewText.textContent = `هتبعت لـ: ${people[select.value].name}`;
+      namePreview.classList.add('show');
+    } else {
+      namePreview.classList.remove('show');
+    }
+  });
+
+  // ===== عداد حروف الرسالة (بدون حد أقصى) =====
+  const messageBox = document.getElementById('messageBox');
+  const charCounter = document.getElementById('charCounter');
+  messageBox.addEventListener('input', () => {
+    const len = messageBox.value.length;
+    charCounter.textContent = `${len} حرف`;
+  });
+
+  // ===== مشاركة الموقع =====
+  function shareSite() {
+    const siteUrl = window.location.href;
+    const shareText = `ابعت تهنئتك لخريجي حفل التخرج من هنا 🎓👇\n${siteUrl}`;
+    const waLink = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+    window.open(waLink, '_blank');
+  }
+
+  function sendMessage() {
+    const statusEl = document.getElementById('statusMsg');
+    const selectedIndex = select.value;
+    const senderName = document.getElementById('senderName').value.trim();
+    const messageText = document.getElementById('messageBox').value.trim();
+
+    statusEl.className = 'msg';
+    statusEl.textContent = '';
+
+    if (selectedIndex === '') {
+      statusEl.className = 'msg error';
+      statusEl.textContent = 'من فضلك اختر اسم الخريج أولاً';
+      return;
+    }
+    if (!senderName) {
+      statusEl.className = 'msg error';
+      statusEl.textContent = 'من فضلك اكتب اسمك';
+      return;
+    }
+    if (!messageText) {
+      statusEl.className = 'msg error';
+      statusEl.textContent = 'من فضلك اكتب رسالتك';
+      return;
+    }
+
+    const person = people[selectedIndex];
+    const fullMessage = `يا ${person.name},\n"${messageText}"\n\n${senderName}\n\nSome memories deserve to be opened later.\n🎓 Graduation 2026`;
+    const encoded = encodeURIComponent(fullMessage);
+    const waLink = `https://wa.me/${person.phone}?text=${encoded}`;
+
+    statusEl.className = 'msg success';
+    statusEl.textContent = '🎉 جاري تحويلك إلى واتساب...';
+
+    launchConfetti();
+    playGradCapPop();
+    drawMemento(person.name, senderName, messageText);
+
+    window.open(waLink, '_blank');
+  }
+
+  // ===== كارت التذكار =====
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+    const words = text.split(' ');
+    let line = '';
+    const lines = [];
+    for (let n = 0; n < words.length; n++) {
+      const testLine = line + words[n] + ' ';
+      if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+        lines.push(line);
+        line = words[n] + ' ';
+      } else {
+        line = testLine;
+      }
+    }
+    lines.push(line);
+    lines.forEach((l, i) => {
+      ctx.fillText(l.trim(), x, y + i * lineHeight);
+    });
+    return lines.length;
+  }
+
+  function drawMemento(graduateName, senderName, messageText) {
+    const c = document.getElementById('mementoCanvas');
+    const mctx = c.getContext('2d');
+
+    const grad = mctx.createLinearGradient(0, 0, c.width, c.height);
+    grad.addColorStop(0, '#4E2A84');
+    grad.addColorStop(0.5, '#A64AC9');
+    grad.addColorStop(1, '#FFB703');
+    mctx.fillStyle = grad;
+    mctx.fillRect(0, 0, c.width, c.height);
+
+    // زخرفة كونفيتي بسيطة
+    const colors = ['#FFD60A', '#F48C06', '#4CC9F0', '#E85D04', '#ffffff'];
+    for (let i = 0; i < 45; i++) {
+      mctx.fillStyle = colors[i % colors.length];
+      mctx.globalAlpha = 0.5;
+      mctx.fillRect(Math.random() * c.width, Math.random() * 120, 6, 10);
+      mctx.fillRect(Math.random() * c.width, c.height - Math.random() * 120, 6, 10);
+    }
+    mctx.globalAlpha = 1;
+
+    // إيموجي القبعة
+    mctx.textAlign = 'center';
+    mctx.font = '90px sans-serif';
+    mctx.fillText('🎓', c.width / 2, 150);
+
+    // اسم المناسبة
+    mctx.fillStyle = '#ffffff';
+    mctx.font = 'bold 30px sans-serif';
+    mctx.fillText('Graduation 2026', c.width / 2, 210);
+
+    // كارت أبيض للرسالة
+    const boxX = 40, boxY = 260, boxW = c.width - 80, boxH = 340;
+    mctx.fillStyle = '#ffffff';
+    mctx.beginPath();
+    mctx.roundRect(boxX, boxY, boxW, boxH, 20);
+    mctx.fill();
+
+    mctx.fillStyle = '#6A1B9A';
+    mctx.font = 'bold 26px sans-serif';
+    mctx.direction = 'rtl';
+    mctx.fillText(`يا ${graduateName}`, c.width / 2, boxY + 55);
+
+    mctx.fillStyle = '#333333';
+    mctx.font = '22px sans-serif';
+    const lineCount = wrapText(mctx, `"${messageText}"`, c.width / 2, boxY + 110, boxW - 60, 32);
+
+    mctx.fillStyle = '#E85D04';
+    mctx.font = 'bold 22px sans-serif';
+    mctx.fillText(`— ${senderName}`, c.width / 2, boxY + 110 + lineCount * 32 + 30);
+
+    mctx.direction = 'ltr';
+    mctx.fillStyle = 'rgba(255,255,255,0.85)';
+    mctx.font = '16px sans-serif';
+    mctx.fillText('Some memories deserve to be opened later.', c.width / 2, c.height - 50);
+    mctx.font = '13px sans-serif';
+    mctx.fillText('© Details 2026', c.width / 2, c.height - 22);
+
+    document.getElementById('mementoOverlay').classList.add('show');
+  }
+
+  function downloadMemento() {
+    const c = document.getElementById('mementoCanvas');
+    const link = document.createElement('a');
+    link.download = 'graduation-memento.png';
+    link.href = c.toDataURL('image/png');
+    link.click();
+  }
+
+  function closeMemento() {
+    document.getElementById('mementoOverlay').classList.remove('show');
+  }
+</script>
+
+</body>
+</html>
